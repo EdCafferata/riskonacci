@@ -4,8 +4,8 @@ Wekelijkse LinkedIn-posts (routine `weekly-linkedin-monetized-apps`, rotatie Dus
 Nieuwste entry bovenaan. Store-links altijd in de eerste reactie, max. 3–4 hashtags.
 
 ## 2026-12-02 — Riskonacci
-**Status:** klaargezet in composer (nog niet verzonden door Ed) — ingebouwde browser van de Claude-app, account in/ed-cafferata/. Geen afbeelding toegevoegd.
-**Eerste reactie (door Ed te plaatsen):** App Store (iPhone, iPad, Mac): https://apps.apple.com/app/riskonacci/id6807144804 · Google Play: https://play.google.com/store/apps/details?id=info.cafferata.riskonacci
+**Status:** gepost door Ed (zonder afbeelding); eerste reactie met store-links op Eds verzoek door Claude geplaatst
+**Eerste reactie:** App Store (iPhone, iPad, Mac): https://apps.apple.com/app/riskonacci/id6807144804 · Google Play: https://play.google.com/store/apps/details?id=info.cafferata.riskonacci
 
 In bijna elk team zit iemand die bij het schatten nooit als eerste iets zegt. Juist die stem wil je horen.
 
