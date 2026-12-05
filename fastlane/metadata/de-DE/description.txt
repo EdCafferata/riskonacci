@@ -1,0 +1,18 @@
+Riskonacci ist eine kostenlose, native Planning-Poker-App für agile und Lean-Teams – mit etwas, das kaum eine andere Planning-Poker-App bietet: einem eigenen Risiko-Kartentyp neben den üblichen Story-Point-Schätzungen.
+
+MEHRERE DECKS
+Schätze mit Fibonacci, einem Standard-Deck, T-Shirt-Größen oder einem separaten Risiko-Deck (Keins, Niedrig, Mittel, Hoch, Kritisch) mit eigenen Farben und Symbolen – nicht einfach umbenannte Fibonacci-Zahlen.
+
+EINTRITTSWAHRSCHEINLICHKEIT × AUSWIRKUNG
+Aktiviere den optionalen Zwei-Runden-Modus: zuerst über die Wahrscheinlichkeit abstimmen, dann über die Auswirkung. Das Ergebnis erscheint in einer 5×5-Risikomatrix (Heatmap von Grün bis Rot) mit jeder Stimme als Punkt.
+
+GEMEINSAM SPIELEN, ÜBERALL
+Der Host teilt eine kurze Raum-ID aus 5 Zeichen; Teilnehmende treten damit bei – alle sehen dieselbe Abstimmung live und in Echtzeit.
+
+FÜR FOKUS GEMACHT
+- Läuft auf iPhone, iPad und Mac
+- 10 Sprachen
+- Kein Konto, keine Anmeldung, keine Werbung
+- Kostenlos, mit optionaler Trinkgeldkasse, wenn du die Entwicklung unterstützen möchtest
+
+Riskonacci bleibt schlank und privat: Es ist kein Konto und keine Anmeldung nötig, jedes Gerät erhält einfach eine zufällige ID, und Teilnehmer- und Abstimmungsdaten werden gelöscht, sobald jemand einen Raum verlässt.

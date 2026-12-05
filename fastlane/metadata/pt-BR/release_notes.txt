@@ -1,0 +1,1 @@
+Melhorias de segurança e estabilidade, incluindo um SDK do Firebase atualizado.

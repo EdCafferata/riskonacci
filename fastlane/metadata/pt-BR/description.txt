@@ -1,0 +1,18 @@
+Riskonacci é um app de planning poker gratuito e nativo para times ágeis e lean, com algo que quase nenhum outro app de planning poker oferece: um tipo de carta de Risco dedicado, ao lado das estimativas habituais em story points.
+
+VÁRIOS BARALHOS
+Estime com Fibonacci, um baralho Padrão, tamanhos de camiseta ou um baralho de Risco separado (Nenhum, Baixo, Médio, Alto, Crítico) com cores e ícones próprios, e não apenas números de Fibonacci reaproveitados.
+
+PROBABILIDADE × IMPACTO
+Ative o modo opcional de duas rodadas: primeiro vote a probabilidade, depois o impacto. O resultado aparece em uma matriz de risco 5×5 (mapa de calor do verde ao vermelho) com o voto de cada pessoa como um ponto.
+
+JOGUEM JUNTOS, DE QUALQUER LUGAR
+O anfitrião compartilha um ID de sala curto de 5 caracteres; os participantes entram com ele e todos veem a mesma votação em tempo real.
+
+FEITO PARA O FOCO
+- Funciona no iPhone, iPad e Mac
+- 10 idiomas
+- Sem conta, sem login, sem anúncios
+- Grátis, com um pote de gorjetas opcional se você quiser apoiar o desenvolvimento
+
+O Riskonacci é leve e privado: não é preciso conta nem login, cada dispositivo recebe apenas um ID aleatório e os dados de participantes e votos são removidos assim que alguém sai de uma sala.

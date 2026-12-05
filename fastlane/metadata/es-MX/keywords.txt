@@ -1,0 +1,1 @@
+planning,agile,ágil,estimación,puntos,historia,fibonacci,sprint,matriz,probabilidad,equipo
