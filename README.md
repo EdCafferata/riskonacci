@@ -2,7 +2,12 @@
 
 🔒 Laatste security check: 2026-12-05 21:01 CET
 
+[![Available on the App Store](https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg)](https://apps.apple.com/nl/app/id6807144804)
+![App Store](https://img.shields.io/badge/App%20Store-live%20🟢-brightgreen)
+
 **Riskonacci** is een gratis, native iOS/iPadOS/Mac Catalyst-app (SwiftUI) voor agile/lean planning poker — met een ingebouwd **risico**-kaarttype naast de gebruikelijke story-point-schattingen, iets wat vrijwel geen bestaande planning-poker-app aanbiedt. De naam is een woordspeling op Fibonacci, de reeks die vrijwel elke planning-poker-app als standaarddeck gebruikt.
+
+🟢 **Live in de App Store** sinds 18 september 2026 (v1.0) — voor iPhone, iPad en Mac: **[apps.apple.com/nl/app/id6807144804](https://apps.apple.com/nl/app/id6807144804)**. Ook op Android: [Google Play](https://play.google.com/store/apps/details?id=info.cafferata.riskonacci) · [repo](https://github.com/EdCafferata/riskonacci-android).
 
 Idee geopperd door Oscar Sarruco ([LinkedIn](https://www.linkedin.com/in/oscarsarrucco/)).
 
@@ -12,7 +17,7 @@ Idee geopperd door Oscar Sarruco ([LinkedIn](https://www.linkedin.com/in/oscarsa
 - 🎯 **Likelihood × Impact-modus** — optionele twee-rondes-schatting (eerst Likelihood, dan Impact), gecombineerd getoond in een 5×5-risicomatrix (groen → rood heat map) met ieders stem als bolletje
 - 👥 **Samen spelen (overal, ook cross-platform)** — via Firebase, hetzelfde voor "in de buurt" en "overal": host deelt een kort 5-teken room-ID, deelnemers joinen ermee. Werkt tussen iPhone én Android — zie de [Android-poort](https://github.com/EdCafferata/riskonacci-android)
 - 💻 **Mac Catalyst** — draait ook als macOS-app, handig om de reveal te tonen op een gedeeld scherm/projector tijdens een sessie
-- 🌍 **Meertalig** — 10 talen (nl, de, fr, es, it, pt, ja, ko, zh-Hans, ru)
+- 🌍 **Meertalig** — 11 talen (Engels, Nederlands, Duits, Frans, Spaans, Italiaans, Portugees, Japans, Koreaans, Chinees (vereenvoudigd), Russisch)
 - ✨ **Liquid Glass** — moderne SwiftUI-materials en `.glassEffect()`/`.glassProminent`-styling (iOS 26)
 - 💶 **Gratis, met vrijwillige fooienpot** (StoreKit 2) — geen abonnement, geen betaalmuur
 
