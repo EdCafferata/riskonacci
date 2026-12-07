@@ -1,1 +1,1 @@
-planning poker,scrum,agile,estimation,story points,risk,fibonacci,sprint,retro,team,pointing
+agile,story,points,fibonacci,sprint,retro,velocity,kanban,backlog,estimate,team,vote,scrummaster
