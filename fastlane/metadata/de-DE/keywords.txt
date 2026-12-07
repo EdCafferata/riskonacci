@@ -1,1 +1,1 @@
-scrum,agile,schätzen,story,points,fibonacci,sprint,risikomatrix,eintritt,auswirkung,team
+agile,schätzen,story,points,fibonacci,sprint,risikomatrix,eintritt,auswirkung,team,velocity,kanban

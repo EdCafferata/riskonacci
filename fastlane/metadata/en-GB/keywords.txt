@@ -1,1 +1,1 @@
-planning,estimate,agile,story,points,fibonacci,sprint,likelihood,impact,pointing,refinement,team
+planning,story,points,fibonacci,sprint,likelihood,impact,pointing,refinement,team,velocity,kanban

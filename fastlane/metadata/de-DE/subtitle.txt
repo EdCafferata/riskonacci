@@ -1,1 +1,1 @@
-Planning Poker mit Risiko
+Scrum-Schätzung & Risikodeck

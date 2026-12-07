@@ -1,1 +1,1 @@
-scrum,agile,stima,story,points,fibonacci,sprint,matrice,probabilità,impatto,team
+agile,story,points,fibonacci,sprint,probabilità,impatto,team,planning,velocità,kanban,votare
