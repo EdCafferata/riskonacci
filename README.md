@@ -1,6 +1,6 @@
 # Riskonacci
 
-🔒 Laatste security check: 2026-12-07 21:02 CET
+🔒 Laatste security check: 2026-12-08 21:02 CET
 
 [![Available on the App Store](https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg)](https://apps.apple.com/nl/app/id6807144804)
 ![App Store](https://img.shields.io/badge/App%20Store-live%20🟢-brightgreen)
