@@ -1,5 +1,8 @@
 # Riskonacci — Marketing-log
 
+## 2026-12-10 (inbox-run 13:2x)
+- **MARKETING-PLAN §0 status gecorrigeerd**: stond nog op "macOS REJECTED, Mac nergens claimen" en "Play-status bevestigen". Nu: Mac LIVE (~31 okt, universal purchase) en Android LIVE op Play (sinds 11 sep, link toegevoegd). Geen nieuwe posts gemaakt: er liggen nog 16 ongeposte LinkedIn-drafts (batch #01/#02).
+
 ## 2026-11-18
 - **LinkedIn-post (NL) GEPOST door Ed** — thema: security-opties van Riskonacci + de 5×5-risicomatrix als afbeelding
   (`riskonacci-risk-matrix.png`). Punten: geen account (anoniem ID per toestel), meedoen alleen met een room-code van

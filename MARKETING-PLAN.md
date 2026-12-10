@@ -4,7 +4,8 @@ _Doel: Riskonacci (gratis planning-poker + risk-matrix app voor agile/scrum-team
 
 ## 0. Status
 - **iOS: LIVE sinds 2026-09-18** — https://apps.apple.com/nl/app/riskonacci/id6807144804 (id 6807144804).
-- **macOS (Catalyst): REJECTED** (ASC-API 10 okt 2026; reden in Resolution Center, Ed kijkt) → **Mac nergens claimen** tot dit is opgelost; de "iPhone, iPad en Mac"-kernboodschap in §1 geldt tot dan als "iPhone en iPad". **Android-poort** bestaat (`riskonacci-android`, gedeeld Firebase) — Play-status bevestigen.
+- **macOS (Catalyst): LIVE** sinds ~31 okt 2026 (universal purchase onder dezelfde App Store-id 6807144804) → de "iPhone, iPad en Mac"-kernboodschap in §1 geldt weer volledig. _(Status bijgewerkt 10 dec 2026; op 10 okt was Mac nog rejected.)_
+- **Android: LIVE op Google Play** sinds 11 sep 2026 — https://play.google.com/store/apps/details?id=info.cafferata.riskonacci (`riskonacci-android`, gedeeld Firebase). Promo's linken dus zowel App Store als Google Play.
 - **Monetisatie = tip-jar** (Espresso/Cornetto/Aperitivo, $0.99/$2.99/$4.99), géén abo. Dit is een **groei-/reputatietool**, niet een cash-cow; echte omzet komt later evt. via een **Pro/Team-tier** (zie §7). Kernwaarde nu: adoptie, naamsbekendheid, reviews, tips.
 
 ## 1. Positionering
