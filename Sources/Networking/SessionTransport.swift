@@ -27,6 +27,8 @@ protocol SessionTransport: AnyObject {
     /// Everyone else's votes in the current round — always the complete set,
     /// so late joiners, reconnects and withdrawn votes all converge.
     var onVotesChanged: (([String: VoteState]) -> Void)? { get set }
+    /// Who controls the room now. Fires before `onConnected` and on every change.
+    var onHostChanged: ((String) -> Void)? { get set }
 
     /// Stable id for the local device's own participant.
     var localParticipantID: String { get }

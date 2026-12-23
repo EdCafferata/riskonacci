@@ -15,13 +15,12 @@ import Foundation
 /// only to broadcast "I'm still here" (`lastSeen`/`hostHeartbeatAt`), not
 /// to fetch anything.
 ///
-/// Host election reuses the same rule as before — lexicographically
-/// smallest participant ID among the currently-active roster — computed
-/// independently here so this transport can decide for itself when to
-/// (re)claim write ownership of the room document after the original
-/// host disappears. Firestore's security rules (see the repo README) let
-/// *any* current participant write the room document, so — unlike
-/// CloudKit's creator-only default — host migration works out of the box.
+/// The room's creator is host for as long as they are present. While they
+/// are away, it's the lexicographically smallest participant ID among the
+/// active roster. Every device computes this independently (`hostID`), and
+/// the Android app must use exactly the same rule. Firestore's security
+/// rules (see the repo README) let *any* current participant write the
+/// room document, so taking over needs no handoff.
 @MainActor
 final class FirebaseSessionTransport: SessionTransport {
     private static let heartbeatInterval: Duration = .seconds(5)
@@ -39,6 +38,8 @@ final class FirebaseSessionTransport: SessionTransport {
 
     private var hasReceivedInitialRoster = false
     private var activeParticipants: [String: Date] = [:]
+    private var creatorID: String?
+    private var publishedHostID: String?
     private var knownDeckRaw: String?
     private var knownTwoRoundsEnabled: Bool?
     private var knownEpoch: Int?
@@ -54,14 +55,18 @@ final class FirebaseSessionTransport: SessionTransport {
     var onConnected: (() -> Void)?
     var onConnectFailed: ((ConnectFailure) -> Void)?
     var onVotesChanged: (([String: VoteState]) -> Void)?
+    var onHostChanged: ((String) -> Void)?
 
-    /// Gated on `hasReceivedInitialRoster` so a just-joined device doesn't
-    /// briefly see only itself and wrongly conclude it's the sole (and
-    /// therefore host) participant before the first roster snapshot
-    /// arrives.
-    private var computedLocalIsHost: Bool {
-        hasReceivedInitialRoster && activeParticipants.keys.min() == localParticipantID
+    /// Nil until both the roster and the room have arrived, so a just-joined
+    /// device doesn't briefly conclude it's host because it sees only itself
+    /// or doesn't know the creator yet.
+    private var hostID: String? {
+        guard hasReceivedInitialRoster, knownEpoch != nil else { return nil }
+        if let creatorID, activeParticipants[creatorID] != nil { return creatorID }
+        return activeParticipants.keys.min()
     }
+
+    private var computedLocalIsHost: Bool { hostID == localParticipantID }
 
     private var roomRef: DocumentReference { db.collection(FirebaseRoomDocument.collection).document(roomID) }
 
@@ -272,6 +277,8 @@ final class FirebaseSessionTransport: SessionTransport {
 
     private func handleRoomUpdate(_ room: FirebaseRoomDocument) {
         guard !isStopped else { return }
+        // Older app versions rewrite the room without this field: keep what we know.
+        creatorID = room.creatorID ?? creatorID
         if knownDeckRaw != room.deckRaw {
             knownDeckRaw = room.deckRaw
             if let deck = Deck(rawValue: room.deckRaw) {
@@ -294,6 +301,7 @@ final class FirebaseSessionTransport: SessionTransport {
                 onReceive?(.reveal, room.hostID)
             }
         }
+        publishHost()
         signalConnectedIfReady()
     }
 
@@ -322,7 +330,14 @@ final class FirebaseSessionTransport: SessionTransport {
             activeParticipants[id] = value.0
         }
         publishVotes()
+        publishHost()
         signalConnectedIfReady()
+    }
+
+    private func publishHost() {
+        guard let hostID, hostID != publishedHostID else { return }
+        publishedHostID = hostID
+        onHostChanged?(hostID)
     }
 
     /// Needs both: without the roster there is no host, without the room's

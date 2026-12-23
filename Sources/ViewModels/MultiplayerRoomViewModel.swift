@@ -16,12 +16,9 @@ struct VoteState {
 
 /// Room state for a live multiplayer session, backed by Firebase
 /// (`FirebaseSessionTransport`) — every device reads/writes the same
-/// Firestore room, so "host" isn't a role assigned at connect time, it's
-/// whoever currently has the lexicographically smallest participant ID
-/// among everyone still present, recomputed independently by each device
-/// from its own view of the participant list. If the host disappears,
-/// everyone else already agrees on who's next without any handoff
-/// message.
+/// Firestore room. The creator is host while present; if they disappear,
+/// everyone else already agrees on who's next without any handoff message
+/// (the rule lives in `FirebaseSessionTransport.hostID`).
 @MainActor
 @Observable
 final class MultiplayerRoomViewModel {
@@ -47,12 +44,8 @@ final class MultiplayerRoomViewModel {
     private var connectTimeout: Task<Void, Never>?
     private static let connectTimeoutDuration: Duration = .seconds(15)
 
-    /// Lexicographically smallest participant ID currently connected —
-    /// the same rule evaluated independently on every device, so they
-    /// always agree without needing to coordinate.
-    var hostID: String? {
-        participants.map(\.id).min()
-    }
+    /// The creator while present, otherwise whoever took over.
+    private(set) var hostID: String?
 
     var isHost: Bool {
         connectionState == .connected && hostID != nil && hostID == localParticipantID
@@ -95,6 +88,7 @@ final class MultiplayerRoomViewModel {
         transport?.stop()
         transport = nil
         localParticipantID = nil
+        hostID = nil
         participants = []
         votes = [:]
         isRevealed = false
@@ -224,6 +218,7 @@ final class MultiplayerRoomViewModel {
             votes = others
             if let localParticipantID { votes[localParticipantID] = own }
         }
+        transport.onHostChanged = { [weak self] in self?.hostID = $0 }
         transport.onReceive = { [weak self] message, senderID in
             self?.handle(message, from: senderID)
         }
