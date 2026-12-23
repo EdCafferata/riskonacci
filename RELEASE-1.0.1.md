@@ -1,6 +1,6 @@
 # Riskonacci 1.0.1 — niet vergeten (uit de pre-release-check van 19 nov 2026)
 
-Stand: iOS 1.0 en macOS 1.0 zijn live. In ASC staat build 4 (1.0.1, 6 nov) klaar; lokaal staat 1.0.1 (5).
+Stand: iOS 1.0 en macOS 1.0 zijn live. Build 5 (1.0.1) is op 23 dec 2026 geüpload voor iOS en macOS.
 Er hangt een lege, niet-ingediende reviewSubmission (READY_FOR_REVIEW, 0 items) — mag weg of hergebruikt worden.
 
 **Al geregeld in de repo:**
@@ -17,3 +17,10 @@ Er hangt een lege, niet-ingediende reviewSubmission (READY_FOR_REVIEW, 0 items) 
 **Verder:**
 - [ ] Minimaal iOS/macOS 26.0 — overwegen omlaag te gaan (zoals Duski → 18.0) voor meer bereik.
 - [ ] Testen op een echt toestel, daarna pre-release-check (skill `pre-release-app-review`) en indienen (iOS + macOS).
+
+## Pre-release-check 23 dec 2026 (build 5): NO-GO
+- [ ] **Richtlijn 2.3.10:** de room-uitnodiging (`RoomView.swift`, `shareMessage`) noemt Google Play. Regel weghalen of
+      vervangen door `https://cafferata.info/riskonacci/`, daarna build 6. Besluit van Ed.
+- [ ] Testen op een echte iPhone en Mac (alleen in de simulator getest: room hosten en meedoen werkt).
+- [ ] App Privacy-label nalopen in App Store Connect (niet via de API te lezen).
+- [ ] Versie 1.0.1 aanmaken voor iOS en macOS, build koppelen, metadata uploaden.
