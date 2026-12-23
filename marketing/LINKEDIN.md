@@ -4,7 +4,8 @@ Wekelijkse LinkedIn-posts (routine `weekly-linkedin-monetized-apps`, rotatie Dus
 Nieuwste entry bovenaan. Store-links altijd in de eerste reactie, max. 3–4 hashtags.
 
 ## 2026-12-23 — Riskonacci
-**Status:** klaargezet in composer (nog niet verzonden door Ed) — ingebouwde browser van de Claude-app, ingelogd als in/ed-cafferata. Beurt via rotatie: Riskonacci laatst op 2 dec (Duski 9 dec, Dicom Viewer 16 dec). Let op: 1.0.1 (iOS/Mac) en 1.0.5 (Android) zijn nog niet uit; de tekst zegt dat ook. Na de release de alinea "De update is nog niet uit" aanpassen.
+**Status:** AANGEHOUDEN, niet geplaatst — besluit Ed (23 dec): wachten tot de update live is, dus 1.0.1 (iOS/Mac) en 1.0.5 (Android). Beurt via rotatie: Riskonacci laatst geplaatst op 2 dec.
+**Bij plaatsing, zodra beide versies live zijn:** vervang de alinea "De update is nog niet uit. [...]" door: "De update staat nu in de App Store en op Google Play."
 **Eerste reactie:** App Store (iPhone, iPad, Mac): https://apps.apple.com/app/riskonacci/id6807144804 · Google Play: https://play.google.com/store/apps/details?id=info.cafferata.riskonacci
 
 Sommige bugs zie je pas als je een app test zoals een team hem gebruikt: met meerdere deelnemers tegelijk.
