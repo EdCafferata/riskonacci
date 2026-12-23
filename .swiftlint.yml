@@ -1,0 +1,19 @@
+# SwiftLint voor Riskonacci: bewust mild, vangt echte fouten, geen stijlgevechten.
+included:
+  - Sources
+disabled_rules:
+  - identifier_name
+  - type_name
+  - trailing_comma
+  - todo
+  - nesting
+  - function_body_length
+  - function_parameter_count
+  - type_body_length
+  - file_length
+  - cyclomatic_complexity
+large_tuple:
+  warning: 4
+line_length:
+  warning: 200
+  error: 350
