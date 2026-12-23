@@ -56,7 +56,7 @@ struct RoomView: View {
 
         App Store (iPhone/iPad): https://apps.apple.com/app/id6807144804
         Mac App Store: https://apps.apple.com/app/id6807144804?platform=mac
-        Google Play: https://play.google.com/store/apps/details?id=info.cafferata.riskonacci
+        Website: https://cafferata.info/riskonacci/
         """
     }
 
