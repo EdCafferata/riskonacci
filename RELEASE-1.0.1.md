@@ -18,7 +18,11 @@ Er hangt een lege, niet-ingediende reviewSubmission (READY_FOR_REVIEW, 0 items) 
 - [ ] Minimaal iOS/macOS 26.0 — overwegen omlaag te gaan (zoals Duski → 18.0) voor meer bereik.
 - [ ] Testen op een echt toestel, daarna pre-release-check (skill `pre-release-app-review`) en indienen (iOS + macOS).
 
-## Pre-release-check 23 dec 2026 (build 6): GO na de toesteltest
+## Pre-release-check 23 dec 2026 (build 6): NO-GO, niet indienen
+- [ ] **Samen spelen werkt niet:** niemand wordt host, dus onthullen, resetten en van kaartset wisselen kan niet
+      (`MultiplayerRoomViewModel.swift`, deelnemer krijgt een lege id). Android heeft de oplossing al.
+- [ ] Crash bij hosten of meedoen als aanmelden bij Firebase mislukt (lege document-id).
+- [ ] Extra tik na beide rondes overschrijft Impact met een Likelihood-kaart.
 - [x] Richtlijn 2.3.10: Google Play-link in de room-uitnodiging vervangen door de website (build 5 was daarom NO-GO).
 - [x] Versie 1.0.1 aangemaakt voor iOS en macOS, build 6 gekoppeld, teksten en release-notes EN + NL gezet.
 - [ ] Testen op een echte iPhone en Mac (alleen in de simulator getest: room hosten en meedoen werkt).
