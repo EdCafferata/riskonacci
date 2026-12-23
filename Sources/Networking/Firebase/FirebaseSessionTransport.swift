@@ -43,11 +43,17 @@ final class FirebaseSessionTransport: SessionTransport {
     private var knownTwoRoundsEnabled: Bool?
     private var knownEpoch: Int?
     private var knownIsRevealed: Bool?
-    private var lastSeenVote: [String: String] = [:]
+    private var latestVotes: [FirebaseVoteDocument] = []
+    private var hasSignaledConnected = false
+    private var isStopped = false
 
     var onReceive: ((SessionMessage, String) -> Void)?
     var onPeerConnected: ((String, String) -> Void)?
     var onPeerDisconnected: ((String) -> Void)?
+    var onLocalParticipantReady: ((String) -> Void)?
+    var onConnected: (() -> Void)?
+    var onConnectFailed: ((ConnectFailure) -> Void)?
+    var onVotesChanged: (([String: VoteState]) -> Void)?
 
     /// Gated on `hasReceivedInitialRoster` so a just-joined device doesn't
     /// briefly see only itself and wrongly conclude it's the sole (and
@@ -63,12 +69,15 @@ final class FirebaseSessionTransport: SessionTransport {
         self.roomID = roomID
         localNickname = nickname
         Task {
-            await ensureSignedIn()
-            activeParticipants[localParticipantID] = Date()
-            try? roomRef.setData(from: FirebaseRoomDocument(hostID: localParticipantID, deckRaw: Deck.risk.rawValue, twoRoundsEnabled: true))
-            await upsertOwnParticipantDocument()
-            startListening()
-            startHeartbeat()
+            guard await ensureSignedIn() else { return }
+            let room = FirebaseRoomDocument(hostID: localParticipantID, deckRaw: Deck.risk.rawValue, twoRoundsEnabled: true)
+            do {
+                try await write(room, to: roomRef)
+            } catch {
+                fail(.noConnection)
+                return
+            }
+            await enterRoom()
         }
     }
 
@@ -76,19 +85,65 @@ final class FirebaseSessionTransport: SessionTransport {
         self.roomID = roomID
         localNickname = nickname
         Task {
-            await ensureSignedIn()
-            activeParticipants[localParticipantID] = Date()
-            await upsertOwnParticipantDocument()
-            startListening()
-            startHeartbeat()
+            guard await ensureSignedIn() else { return }
+            do {
+                // `.server`: a cached copy says nothing about whether the room exists.
+                guard try await roomRef.getDocument(source: .server).exists else {
+                    fail(.roomNotFound)
+                    return
+                }
+            } catch {
+                fail(.noConnection)
+                return
+            }
+            await enterRoom()
         }
     }
 
-    func send(_ message: SessionMessage) {
-        Task { await handleSend(message) }
+    /// The participant document has to be on the server before listening:
+    /// the security rules only let a participant write the room.
+    private func enterRoom() async {
+        guard !isStopped else { return }
+        activeParticipants[localParticipantID] = Date()
+        do {
+            try await write(FirebaseParticipantDocument(nickname: localNickname), to: ownParticipantRef)
+        } catch {
+            fail(.noConnection)
+            return
+        }
+        guard !isStopped else { return }
+        startListening()
+        startHeartbeat()
+    }
+
+    private func fail(_ failure: ConnectFailure) {
+        guard !isStopped else { return }
+        onConnectFailed?(failure)
+    }
+
+    private var ownParticipantRef: DocumentReference {
+        roomRef.collection(FirebaseParticipantDocument.collection).document(localParticipantID)
+    }
+
+    /// Returns once the server has accepted the write.
+    private func write<Document: Encodable>(_ document: Document, to ref: DocumentReference) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            do {
+                try ref.setData(from: document) { error in
+                    if let error {
+                        continuation.resume(throwing: error)
+                    } else {
+                        continuation.resume()
+                    }
+                }
+            } catch {
+                continuation.resume(throwing: error)
+            }
+        }
     }
 
     func stop() {
+        isStopped = true
         roomListener?.remove()
         participantsListener?.remove()
         votesListener?.remove()
@@ -97,6 +152,11 @@ final class FirebaseSessionTransport: SessionTransport {
         participantsListener = nil
         votesListener = nil
         heartbeatTask = nil
+
+        activeParticipants = [:]
+        hasReceivedInitialRoster = false
+        // Not signed in yet: nothing was written, and an empty document ID crashes Firestore.
+        guard !localParticipantID.isEmpty else { return }
 
         let capturedRoomRef = roomRef
         let participantID = localParticipantID
@@ -108,44 +168,45 @@ final class FirebaseSessionTransport: SessionTransport {
                     .delete()
             }
         }
-        activeParticipants = [:]
-        hasReceivedInitialRoster = false
     }
 
     // MARK: Auth
 
-    private func ensureSignedIn() async {
+    /// Returns false (and reports the failure) when there is no usable ID —
+    /// callers must stop there, an empty document ID crashes Firestore.
+    private func ensureSignedIn() async -> Bool {
         if let user = Auth.auth().currentUser {
             localParticipantID = user.uid
-            return
+        } else if let result = try? await Auth.auth().signInAnonymously() {
+            localParticipantID = result.user.uid
+        } else {
+            fail(.noConnection)
+            return false
         }
-        guard let result = try? await Auth.auth().signInAnonymously() else {
-            return // no network at all — transport degrades to a harmless no-op
-        }
-        localParticipantID = result.user.uid
+        guard !isStopped else { return false }
+        onLocalParticipantReady?(localParticipantID)
+        return true
     }
 
     // MARK: Sending
 
-    private func handleSend(_ message: SessionMessage) async {
+    func send(_ message: SessionMessage) {
+        guard !localParticipantID.isEmpty else { return }
         switch message {
         case .hello, .roster:
             break // identity/roster travel via Participant documents, not messages
 
         case .deckChanged(let deck):
-            await mutateRoom { $0.deckRaw = deck.rawValue }
+            updateRoom(["deckRaw": deck.rawValue])
 
         case .settingsChanged(let twoRoundsEnabled):
-            await mutateRoom { $0.twoRoundsEnabled = twoRoundsEnabled }
+            updateRoom(["twoRoundsEnabled": twoRoundsEnabled])
 
         case .reset:
-            await mutateRoom {
-                $0.epoch += 1
-                $0.isRevealed = false
-            }
+            updateRoom(["epoch": FieldValue.increment(Int64(1)), "isRevealed": false])
 
         case .reveal:
-            await mutateRoom { $0.isRevealed = true }
+            updateRoom(["isRevealed": true])
 
         case .vote(let participantID, let round, let cardLabel):
             guard participantID == localParticipantID, let epoch = knownEpoch else { return }
@@ -156,28 +217,24 @@ final class FirebaseSessionTransport: SessionTransport {
         case .clearVote(let participantID):
             guard participantID == localParticipantID else { return }
             for key in FirebaseVoteDocument.RoundKey.allCases {
-                try? await voteRef(participantID: participantID, roundKey: key).delete()
+                voteRef(participantID: participantID, roundKey: key).delete()
             }
 
         case .clearRoundVote(let participantID, let round):
             guard participantID == localParticipantID else { return }
-            try? await voteRef(participantID: participantID, roundKey: .init(round)).delete()
+            voteRef(participantID: participantID, roundKey: .init(round)).delete()
         }
     }
 
-    /// Fetches the current room document, applies `change`, and writes it
-    /// back. Only meant to be called by whoever currently believes it's
-    /// host; a permission failure (not a current participant) or a
-    /// transient network error is silently dropped rather than fatal.
-    private func mutateRoom(_ change: (inout FirebaseRoomDocument) -> Void) async {
+    /// Writes only the given fields. Rewriting the whole document would let
+    /// a heartbeat or a second change undo a reveal or reset made meanwhile.
+    /// Only the host writes; a failed write is dropped rather than fatal.
+    private func updateRoom(_ fields: [String: Any]) {
         guard computedLocalIsHost else { return }
-        guard let snapshot = try? await roomRef.getDocument(),
-              var room = try? snapshot.data(as: FirebaseRoomDocument.self)
-        else { return }
-        change(&room)
-        room.hostID = localParticipantID
-        room.hostHeartbeatAt = Date()
-        try? roomRef.setData(from: room)
+        var fields = fields
+        fields["hostID"] = localParticipantID
+        fields["hostHeartbeatAt"] = Date()
+        roomRef.updateData(fields)
     }
 
     private func voteRef(participantID: String, roundKey: FirebaseVoteDocument.RoundKey) -> DocumentReference {
@@ -194,14 +251,15 @@ final class FirebaseSessionTransport: SessionTransport {
         }
 
         participantsListener = roomRef.collection(FirebaseParticipantDocument.collection)
-            .addSnapshotListener { [weak self] snapshot, _ in
+            .addSnapshotListener(includeMetadataChanges: true) { [weak self] snapshot, _ in
                 guard let self, let snapshot else { return }
+                let isFromServer = !snapshot.metadata.isFromCache
                 var seen: [String: (Date, String)] = [:]
                 for doc in snapshot.documents {
                     guard let participant = try? doc.data(as: FirebaseParticipantDocument.self) else { continue }
                     seen[doc.documentID] = (participant.lastSeen, participant.nickname)
                 }
-                Task { @MainActor in self.handleParticipantsUpdate(seen) }
+                Task { @MainActor in self.handleParticipantsUpdate(seen, isFromServer: isFromServer) }
             }
 
         votesListener = roomRef.collection(FirebaseVoteDocument.collection)
@@ -213,6 +271,7 @@ final class FirebaseSessionTransport: SessionTransport {
     }
 
     private func handleRoomUpdate(_ room: FirebaseRoomDocument) {
+        guard !isStopped else { return }
         if knownDeckRaw != room.deckRaw {
             knownDeckRaw = room.deckRaw
             if let deck = Deck(rawValue: room.deckRaw) {
@@ -223,19 +282,26 @@ final class FirebaseSessionTransport: SessionTransport {
             knownTwoRoundsEnabled = room.twoRoundsEnabled
             onReceive?(.settingsChanged(twoRoundsEnabled: room.twoRoundsEnabled), room.hostID)
         }
-        if let previousEpoch = knownEpoch, previousEpoch != room.epoch {
+        let isNewRound = knownEpoch != nil && knownEpoch != room.epoch
+        if isNewRound {
             onReceive?(.reset, room.hostID)
         }
         knownEpoch = room.epoch
-        if knownIsRevealed != room.isRevealed {
+        publishVotes()
+        if isNewRound || knownIsRevealed != room.isRevealed {
             knownIsRevealed = room.isRevealed
             if room.isRevealed {
                 onReceive?(.reveal, room.hostID)
             }
         }
+        signalConnectedIfReady()
     }
 
-    private func handleParticipantsUpdate(_ seen: [String: (Date, String)]) {
+    private func handleParticipantsUpdate(_ seen: [String: (Date, String)], isFromServer: Bool) {
+        guard !isStopped else { return }
+        // The cache may hold only our own document; electing a host from
+        // that would make every newcomer host for a moment.
+        guard hasReceivedInitialRoster || isFromServer else { return }
         hasReceivedInitialRoster = true
         let now = Date()
         let fresh = seen.filter { now.timeIntervalSince($0.value.0) < Self.staleThreshold }
@@ -255,20 +321,38 @@ final class FirebaseSessionTransport: SessionTransport {
         for (id, value) in fresh {
             activeParticipants[id] = value.0
         }
+        publishVotes()
+        signalConnectedIfReady()
+    }
+
+    /// Needs both: without the roster there is no host, without the room's
+    /// epoch a vote can't be sent.
+    private func signalConnectedIfReady() {
+        guard !hasSignaledConnected, hasReceivedInitialRoster, knownEpoch != nil else { return }
+        hasSignaledConnected = true
+        onConnected?()
     }
 
     private func handleVotesUpdate(_ votes: [FirebaseVoteDocument]) {
-        guard let epoch = knownEpoch else { return }
-        for vote in votes {
-            guard vote.epoch == epoch, vote.participantID != localParticipantID else { continue }
-            // Epoch is part of the key so a vote for the same card cast
-            // again after a reset isn't mistaken for a stale duplicate of
-            // the previous round's vote and dropped.
-            let key = "\(vote.participantID)_\(vote.roundKey.rawValue)_\(vote.epoch)"
-            guard lastSeenVote[key] != vote.cardLabel else { continue }
-            lastSeenVote[key] = vote.cardLabel
-            onReceive?(.vote(participantID: vote.participantID, round: vote.roundKey.round, cardLabel: vote.cardLabel), vote.participantID)
+        latestVotes = votes
+        publishVotes()
+    }
+
+    /// Votes, room and roster arrive in any order, so this runs after each
+    /// of them and always reports the full picture.
+    private func publishVotes() {
+        guard !isStopped, let epoch = knownEpoch else { return }
+        var states: [String: VoteState] = [:]
+        for vote in latestVotes where vote.epoch == epoch
+            && vote.participantID != localParticipantID
+            && activeParticipants[vote.participantID] != nil {
+            switch vote.roundKey {
+            case .single: states[vote.participantID, default: VoteState()].singleLabel = vote.cardLabel
+            case .likelihood: states[vote.participantID, default: VoteState()].likelihoodLabel = vote.cardLabel
+            case .impact: states[vote.participantID, default: VoteState()].impactLabel = vote.cardLabel
+            }
         }
+        onVotesChanged?(states)
     }
 
     // MARK: Heartbeat
@@ -277,21 +361,16 @@ final class FirebaseSessionTransport: SessionTransport {
         heartbeatTask?.cancel()
         heartbeatTask = Task { [weak self] in
             while !Task.isCancelled {
-                await self?.sendHeartbeat()
+                self?.sendHeartbeat()
                 try? await Task.sleep(for: Self.heartbeatInterval)
             }
         }
     }
 
-    private func sendHeartbeat() async {
-        await upsertOwnParticipantDocument()
+    private func sendHeartbeat() {
+        try? ownParticipantRef.setData(from: FirebaseParticipantDocument(nickname: localNickname))
         if computedLocalIsHost {
-            await mutateRoom { _ in } // apply() always stamps hostID/hostHeartbeatAt
+            updateRoom([:]) // always stamps hostID/hostHeartbeatAt
         }
-    }
-
-    private func upsertOwnParticipantDocument() async {
-        let doc = FirebaseParticipantDocument(nickname: localNickname)
-        try? roomRef.collection(FirebaseParticipantDocument.collection).document(localParticipantID).setData(from: doc)
     }
 }

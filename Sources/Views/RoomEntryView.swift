@@ -70,6 +70,14 @@ struct RoomEntryView: View {
                     .padding(.horizontal)
             }
 
+            if let error = room.connectError {
+                Text(error)
+                    .font(.subheadline)
+                    .foregroundStyle(.red)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal)
+            }
+
             VStack(spacing: 14) {
                 Button {
                     room.hostRoom(nickname: trimmedNickname)

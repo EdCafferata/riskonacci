@@ -40,7 +40,12 @@ final class MultiplayerRoomViewModel {
     private var transport: SessionTransport?
     private var localNickname = ""
 
-    var localParticipantID: String? { transport?.localParticipantID }
+    /// Nil until sign-in has completed. Stored (not read from the transport)
+    /// so views update when it arrives.
+    private(set) var localParticipantID: String?
+    private(set) var connectError: LocalizedStringResource?
+    private var connectTimeout: Task<Void, Never>?
+    private static let connectTimeoutDuration: Duration = .seconds(15)
 
     /// Lexicographically smallest participant ID currently connected —
     /// the same rule evaluated independently on every device, so they
@@ -50,7 +55,7 @@ final class MultiplayerRoomViewModel {
     }
 
     var isHost: Bool {
-        hostID != nil && hostID == localParticipantID
+        connectionState == .connected && hostID != nil && hostID == localParticipantID
     }
 
     var isTwoRoundFlow: Bool {
@@ -58,38 +63,42 @@ final class MultiplayerRoomViewModel {
     }
 
     func hostRoom(nickname: String) {
-        localNickname = nickname
         roomID = RoomID.generate()
-        connectionState = .connecting
-
-        let transport = FirebaseSessionTransport()
-        wire(transport)
-        self.transport = transport
-        transport.startHosting(roomID: roomID, nickname: nickname)
-
-        participants = [SessionParticipant(id: transport.localParticipantID, nickname: nickname)]
-        connectionState = .connected
+        connect(nickname: nickname) { $0.startHosting(roomID: roomID, nickname: nickname) }
     }
 
     func joinRoom(roomID: String, nickname: String) {
-        localNickname = nickname
         self.roomID = roomID
+        connect(nickname: nickname) { $0.join(roomID: roomID, nickname: nickname) }
+    }
+
+    private func connect(nickname: String, begin: (SessionTransport) -> Void) {
+        leave()
+        localNickname = nickname
         connectionState = .connecting
 
         let transport = FirebaseSessionTransport()
         wire(transport)
         self.transport = transport
-        transport.join(roomID: roomID, nickname: nickname)
+        begin(transport)
 
-        participants = [SessionParticipant(id: transport.localParticipantID, nickname: nickname)]
+        connectTimeout = Task { [weak self] in
+            try? await Task.sleep(for: Self.connectTimeoutDuration)
+            guard !Task.isCancelled, self?.connectionState == .connecting else { return }
+            self?.handleConnectFailed(.noConnection)
+        }
     }
 
     func leave() {
+        connectTimeout?.cancel()
+        connectTimeout = nil
         transport?.stop()
         transport = nil
+        localParticipantID = nil
         participants = []
         votes = [:]
         isRevealed = false
+        connectError = nil
         connectionState = .idle
     }
 
@@ -129,30 +138,30 @@ final class MultiplayerRoomViewModel {
 
     // MARK: Voting (any participant)
 
-    /// The round the participant hasn't voted on yet, or nil once both are done.
-    func currentRound(for participantID: String) -> RiskRound? {
-        guard isTwoRoundFlow else { return nil }
-        let vote = votes[participantID]
-        if vote?.likelihoodLabel == nil { return .likelihood }
-        if vote?.impactLabel == nil { return .impact }
-        return nil
+    /// The round the local player is on. Stays on Impact once both are done,
+    /// so the cards shown and the vote being changed are always the same round.
+    var localRound: RiskRound {
+        guard let localID = localParticipantID, votes[localID]?.likelihoodLabel != nil else { return .likelihood }
+        return .impact
+    }
+
+    /// The cards the local player can pick from right now.
+    var localCards: [PokerCard] {
+        guard isTwoRoundFlow else { return selectedDeck.cards }
+        return localRound == .likelihood ? RiskAxis.likelihood.cards : RiskAxis.impact.cards
     }
 
     func pick(_ card: PokerCard) {
-        guard let localID = localParticipantID else { return }
+        // The second check drops a late tap on a card from the previous round.
+        guard connectionState == .connected, let localID = localParticipantID,
+              localCards.contains(where: { $0.label == card.label }) else { return }
         var state = votes[localID] ?? VoteState()
-        let round: RiskRound?
+        let round: RiskRound? = isTwoRoundFlow ? localRound : nil
 
-        if isTwoRoundFlow {
-            round = state.likelihoodLabel == nil ? .likelihood : .impact
-            if round == .likelihood {
-                state.likelihoodLabel = card.label
-            } else {
-                state.impactLabel = card.label
-            }
-        } else {
-            round = nil
-            state.singleLabel = card.label
+        switch round {
+        case .likelihood: state.likelihoodLabel = card.label
+        case .impact: state.impactLabel = card.label
+        case nil: state.singleLabel = card.label
         }
 
         votes[localID] = state
@@ -197,23 +206,40 @@ final class MultiplayerRoomViewModel {
         transport.onPeerDisconnected = { [weak self] id in
             self?.handlePeerDisconnected(id: id)
         }
+        transport.onLocalParticipantReady = { [weak self] id in
+            guard let self else { return }
+            localParticipantID = id
+            participants = [SessionParticipant(id: id, nickname: localNickname)]
+        }
+        transport.onConnected = { [weak self] in
+            self?.connectTimeout?.cancel()
+            self?.connectionState = .connected
+        }
+        transport.onConnectFailed = { [weak self] failure in
+            self?.handleConnectFailed(failure)
+        }
+        transport.onVotesChanged = { [weak self] others in
+            guard let self else { return }
+            let own = localParticipantID.flatMap { self.votes[$0] }
+            votes = others
+            if let localParticipantID { votes[localParticipantID] = own }
+        }
         transport.onReceive = { [weak self] message, senderID in
             self?.handle(message, from: senderID)
         }
     }
 
+    private func handleConnectFailed(_ failure: ConnectFailure) {
+        leave()
+        connectError = switch failure {
+        case .noConnection: "Check your internet connection and try again."
+        case .roomNotFound: "Room not found. Check the code and try again."
+        }
+    }
+
     private func handlePeerConnected(id: String, nickname: String) {
-        connectionState = .connected
         if !participants.contains(where: { $0.id == id }) {
             participants.append(SessionParticipant(id: id, nickname: nickname))
-        }
-        // Bring a newly-connected peer up to date on room state. Harmless
-        // if several existing members all do this — everyone converges on
-        // the same values — but only the (now newly re-evaluated) host
-        // bothers, to avoid a burst of redundant messages.
-        if isHost {
-            transport?.send(.deckChanged(selectedDeck))
-            transport?.send(.settingsChanged(twoRoundsEnabled: twoRoundsEnabled))
         }
     }
 
@@ -224,37 +250,14 @@ final class MultiplayerRoomViewModel {
 
     private func handle(_ message: SessionMessage, from senderID: String) {
         switch message {
-        case .hello:
-            break // handled by the transport itself to resolve identity
-
-        case .roster:
-            break // no longer used — everyone builds their own roster directly
+        case .hello, .roster, .vote, .clearVote, .clearRoundVote:
+            break // arrive as documents, see onPeerConnected/onVotesChanged
 
         case .deckChanged(let deck):
             selectedDeck = deck
 
         case .settingsChanged(let twoRoundsEnabled):
             self.twoRoundsEnabled = twoRoundsEnabled
-
-        case .vote(let participantID, let round, let cardLabel):
-            var state = votes[participantID] ?? VoteState()
-            switch round {
-            case .likelihood: state.likelihoodLabel = cardLabel
-            case .impact: state.impactLabel = cardLabel
-            case nil: state.singleLabel = cardLabel
-            }
-            votes[participantID] = state
-
-        case .clearVote(let participantID):
-            votes[participantID] = nil
-
-        case .clearRoundVote(let participantID, let round):
-            var state = votes[participantID] ?? VoteState()
-            switch round {
-            case .likelihood: state.likelihoodLabel = nil
-            case .impact: state.impactLabel = nil
-            }
-            votes[participantID] = state
 
         case .reset:
             votes = [:]

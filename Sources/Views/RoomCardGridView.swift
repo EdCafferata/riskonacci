@@ -16,19 +16,12 @@ struct RoomCardGridView: View {
         room.selectedDeck == .risk ? 1 : 2
     }
 
-    private var cards: [PokerCard] {
-        guard room.isTwoRoundFlow, let localID = room.localParticipantID else {
-            return room.selectedDeck.cards
-        }
-        let round = room.currentRound(for: localID) ?? .likelihood
-        return round == .likelihood ? RiskAxis.likelihood.cards : RiskAxis.impact.cards
-    }
+    private var cards: [PokerCard] { room.localCards }
 
     private var localCardLabel: String? {
         guard let localID = room.localParticipantID, let vote = room.votes[localID] else { return nil }
         guard room.isTwoRoundFlow else { return vote.singleLabel }
-        let round = room.currentRound(for: localID) ?? .likelihood
-        return round == .likelihood ? vote.likelihoodLabel : vote.impactLabel
+        return room.localRound == .likelihood ? vote.likelihoodLabel : vote.impactLabel
     }
 
     // See CardGridView — same fix, same reasoning: uncapped, a handful of
@@ -89,8 +82,6 @@ struct RoomCardGridView: View {
     }
 
     private var currentRoundTitle: LocalizedStringResource {
-        guard let localID = room.localParticipantID else { return room.selectedDeck.localizedName }
-        let round = room.currentRound(for: localID) ?? .likelihood
-        return round == .likelihood ? RiskAxis.likelihood.localizedName : RiskAxis.impact.localizedName
+        room.localRound == .likelihood ? RiskAxis.likelihood.localizedName : RiskAxis.impact.localizedName
     }
 }
