@@ -1,6 +1,6 @@
 # Riskonacci 1.0.1 — niet vergeten (uit de pre-release-check van 19 nov 2026)
 
-Stand: iOS 1.0 en macOS 1.0 zijn live. Build 7 (1.0.1) is op 23 dec 2026 geüpload voor iOS en macOS.
+Stand: iOS 1.0 en macOS 1.0 zijn live. Build 8 (1.0.1) is op 23 dec 2026 geüpload voor iOS en macOS.
 Er hangt een lege, niet-ingediende reviewSubmission (READY_FOR_REVIEW, 0 items) — mag weg of hergebruikt worden.
 
 **Al geregeld in de repo:**
@@ -18,12 +18,13 @@ Er hangt een lege, niet-ingediende reviewSubmission (READY_FOR_REVIEW, 0 items) 
 - [ ] Minimaal iOS/macOS 26.0 — overwegen omlaag te gaan (zoals Duski → 18.0) voor meer bereik.
 - [ ] Testen op een echt toestel, daarna pre-release-check (skill `pre-release-app-review`) en indienen (iOS + macOS).
 
-## Pre-release-check 23 dec 2026 (build 7): GO na de toesteltest
+## Pre-release-check 23 dec 2026 (build 8): GO na de toesteltest
 - [x] Samen spelen gerepareerd (build 6 was daarom NO-GO); getest met twee iPhone-simulators en met Android.
+- [x] De maker van een room blijft host zolang die aanwezig is; getest met twee iPhone-simulators en Android samen.
 - [x] Geen crash meer als aanmelden mislukt; meldingen bij geen verbinding en onbekende roomcode.
 - [x] Sleutelhangerrecht toegevoegd voor aanmelden op de Mac; hosten op de Mac getest.
 - [x] Richtlijn 2.3.10: Google Play-link in de room-uitnodiging vervangen door de website (build 5 was daarom NO-GO).
-- [x] Versie 1.0.1 aangemaakt voor iOS en macOS, build 7 gekoppeld, teksten en release-notes EN + NL gezet.
+- [x] Versie 1.0.1 aangemaakt voor iOS en macOS, build 8 gekoppeld, teksten en release-notes EN + NL gezet.
 - [ ] Testen op een echte iPhone en Mac (tot nu toe simulators en één Mac).
 - [ ] App Privacy-label nalopen in App Store Connect.
 - [ ] Indienen (iOS + macOS), na akkoord van Ed. Staat op automatisch vrijgeven na goedkeuring.
