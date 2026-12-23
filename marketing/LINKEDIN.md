@@ -3,6 +3,24 @@
 Wekelijkse LinkedIn-posts (routine `weekly-linkedin-monetized-apps`, rotatie Duski / Dicom Viewer / Riskonacci).
 Nieuwste entry bovenaan. Store-links altijd in de eerste reactie, max. 3–4 hashtags.
 
+## 2026-12-23 — Riskonacci
+**Status:** klaargezet in composer (nog niet verzonden door Ed) — ingebouwde browser van de Claude-app, ingelogd als in/ed-cafferata. Beurt via rotatie: Riskonacci laatst op 2 dec (Duski 9 dec, Dicom Viewer 16 dec). Let op: 1.0.1 (iOS/Mac) en 1.0.5 (Android) zijn nog niet uit; de tekst zegt dat ook. Na de release de alinea "De update is nog niet uit" aanpassen.
+**Eerste reactie:** App Store (iPhone, iPad, Mac): https://apps.apple.com/app/riskonacci/id6807144804 · Google Play: https://play.google.com/store/apps/details?id=info.cafferata.riskonacci
+
+Sommige bugs zie je pas als je een app test zoals een team hem gebruikt: met meerdere deelnemers tegelijk.
+
+Dat bleek deze week bij Riskonacci, mijn app voor planning poker met een ingebouwde risicomatrix. Bij het testen van de volgende versie ging het samen spelen in één room op iPhone mis.
+
+Dus is dat deel onder handen genomen. Kaarten en stemmen horen nu altijd bij dezelfde ronde, wie de room maakt blijft host zolang die aanwezig is, en een onbekende roomcode geeft een duidelijke melding.
+
+De update is nog niet uit. Eerst volgt een test op echte toestellen, daarna gaat hij naar de stores.
+
+Een app voor teams test je dus niet in je eentje.
+
+Riskonacci is gratis, met een vrijwillige fooienpot. Links in de eerste reactie.
+
+#agile #scrum #indiedev #buildinpublic
+
 ## 2026-12-02 — Riskonacci
 **Status:** gepost door Ed (zonder afbeelding); eerste reactie met store-links op Eds verzoek door Claude geplaatst
 **Eerste reactie:** App Store (iPhone, iPad, Mac): https://apps.apple.com/app/riskonacci/id6807144804 · Google Play: https://play.google.com/store/apps/details?id=info.cafferata.riskonacci
