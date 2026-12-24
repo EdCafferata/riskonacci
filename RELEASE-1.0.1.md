@@ -25,9 +25,10 @@ Er hangt een lege, niet-ingediende reviewSubmission (READY_FOR_REVIEW, 0 items) 
 - [x] Sleutelhangerrecht toegevoegd voor aanmelden op de Mac; hosten op de Mac getest.
 - [x] Richtlijn 2.3.10: Google Play-link in de room-uitnodiging vervangen door de website (build 5 was daarom NO-GO).
 - [x] Versie 1.0.1 aangemaakt voor iOS en macOS, build 8 gekoppeld, teksten en release-notes EN + NL gezet.
-- [ ] Testen op een echte iPhone en Mac (tot nu toe simulators en één Mac).
+- [x] Samen spelen op echte toestellen getest door Ed (bevestigd 24 dec 2026).
 - [ ] App Privacy-label nalopen in App Store Connect.
-- [ ] Indienen (iOS + macOS), na akkoord van Ed. Staat op automatisch vrijgeven na goedkeuring.
+- [x] Ingediend op 24 dec 2026 (iOS + macOS), op Eds akkoord. Wordt na goedkeuring automatisch vrijgegeven.
+      Android 1.0.5 (vc7) is dezelfde dag naar productie op Google Play gestuurd.
 
 **Zoekwoorden:** in App Store Connect staan nog de oude. De nieuwe set in `fastlane/metadata` (7 dec) hoort bij de nieuwe
 naam "Riskonacci: Planning Poker" en ondertitel; alleen samen doorvoeren, anders vallen "planning poker" en "scrum" weg.
