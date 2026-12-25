@@ -1,6 +1,7 @@
 # Riskonacci 1.0.1 — niet vergeten (uit de pre-release-check van 19 nov 2026)
 
-Stand: iOS 1.0 en macOS 1.0 zijn live. Build 8 (1.0.1) is op 23 dec 2026 geüpload voor iOS en macOS.
+Stand 25 dec 2026: iOS 1.0.1 (build 8) is goedgekeurd en live sinds 06:22 (NL-tijd). macOS 1.0.1 is op 24 dec ingediend;
+daar is nog geen uitslag van gezien. Tot die er is, draait de Mac-versie 1.0 zonder de Firestore-TLS-patch.
 Er hangt een lege, niet-ingediende reviewSubmission (READY_FOR_REVIEW, 0 items) — mag weg of hergebruikt worden.
 
 **Al geregeld in de repo:**
