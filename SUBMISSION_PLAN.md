@@ -36,9 +36,9 @@ xcodebuild -project Riskonacci.xcodeproj -scheme Riskonacci -configuration Relea
   -destination 'generic/platform=iOS' -archivePath build/Riskonacci.xcarchive archive \
   -allowProvisioningUpdates \
   -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_5R3497VHF5.p8 \
-  -authenticationKeyID 5R3497VHF5 -authenticationKeyIssuerID 69a6de7f-a9c3-47e3-e053-5b8c7c11a4d1
+  -authenticationKeyID 5R3497VHF5 -authenticationKeyIssuerID "$(cat ~/.appstoreconnect/issuer_id)"
 ```
-Export (app-store, automatic) → `.ipa`, dan upload met `xcrun altool --upload-app -f <ipa> -t ios --apiKey 5R3497VHF5 --apiIssuer 69a6de7f-a9c3-47e3-e053-5b8c7c11a4d1`.
+Export (app-store, automatic) → `.ipa`, dan upload met `xcrun altool --upload-app -f <ipa> -t ios --apiKey 5R3497VHF5 --apiIssuer "$(cat ~/.appstoreconnect/issuer_id)"`.
 Mac Catalyst-archive: zelfde maar `-destination 'platform=macOS,variant=Mac Catalyst'` en Mac App Store-export/`.pkg`.
 
 ## Randvoorwaarde (Firebase, runtime — niet nodig voor App Store-goedkeuring)
