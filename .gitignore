@@ -47,3 +47,41 @@ Riskonacci.app/
 Riskonacci.pkg
 *.xcarchive
 /build/
+
+# Geheimen en privégegevens: nooit in de repo
+!.env.example
+!.env.sample
+*.pfx
+*.key
+*.jks
+*.keystore
+keystore.properties
+*service-account*.json
+*wachtwoord*.txt
+*password*.txt
+*credentials*.txt
+*credentials*.json
+*secrets*.txt
+*-codes.txt
+
+# Systeem-, NAS- en tijdelijke bestanden
+._*
+.smbdelete*
+@eaDir/
+\#recycle/
+Thumbs.db
+.idea/
+*.swp
+*~
+*.log
+*.bak
+*.orig
+
+# Xcode en fastlane
+*.xcresult
+fastlane/screenshots_flat/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
