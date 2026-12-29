@@ -7,7 +7,7 @@
 
 **Riskonacci** is een gratis, native iOS/iPadOS/Mac Catalyst-app (SwiftUI) voor agile/lean planning poker — met een ingebouwd **risico**-kaarttype naast de gebruikelijke story-point-schattingen, iets wat vrijwel geen bestaande planning-poker-app aanbiedt. De naam is een woordspeling op Fibonacci, de reeks die vrijwel elke planning-poker-app als standaarddeck gebruikt.
 
-🟢 **Live in de App Store** sinds 18 september 2026 (v1.0) — voor iPhone, iPad en Mac: **[apps.apple.com/nl/app/id6807144804](https://apps.apple.com/nl/app/id6807144804)**. Ook op Android: [Google Play](https://play.google.com/store/apps/details?id=info.cafferata.riskonacci) · [repo](https://github.com/EdCafferata/riskonacci-android).
+🟢 **Live in de App Store** sinds 18 september 2026 — voor iPhone, iPad en Mac (iPhone en iPad: v1.0.1 sinds 25 december 2026): **[apps.apple.com/nl/app/id6807144804](https://apps.apple.com/nl/app/id6807144804)**. Ook op Android: [Google Play](https://play.google.com/store/apps/details?id=info.cafferata.riskonacci) · [repo](https://github.com/EdCafferata/riskonacci-android).
 
 Idee geopperd door Oscar Sarruco ([LinkedIn](https://www.linkedin.com/in/oscarsarrucco/)).
 
